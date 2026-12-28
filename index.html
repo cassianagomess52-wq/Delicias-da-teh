@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delícias da Té</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Delícias da Té</h1>
+    <p>Um carinho em forma de sabor!</p>
+
+    <button id="open-cart">
+      🛒 Carrinho (<span id="cart-count">0</span>)
+    </button>
+  </header>
+
+  <main>
+    <h2>Nosso cardápio</h2>
+
+    <input
+      type="search"
+      id="search"
+      placeholder="Buscar produto..."
+    >
+
+    <div id="categories"></div>
+
+    <section id="products-grid"></section>
+
+    <p id="empty-message" hidden>
+      Nenhum produto encontrado.
+    </p>
+  </main>
+
+  <section id="cart" hidden>
+    <h2>Meu carrinho</h2>
+
+    <button id="close-cart">Fechar</button>
+
+    <div id="cart-items"></div>
+
+    <h3>Total: <span id="cart-total">R$ 0,00</span></h3>
+
+    <form id="order-form">
+      <input
+        type="text"
+        id="customer-name"
+        placeholder="Seu nome"
+        required
+      >
+
+      <input
+        type="text"
+        id="customer-address"
+        placeholder="Seu endereço"
+        required
+      >
+
+      <textarea
+        id="customer-observation"
+        placeholder="Observações do pedido"
+      ></textarea>
+
+      <button type="submit">Finalizar pedido</button>
+    </form>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/script.js"></script>
+  
+</body>
+</html>

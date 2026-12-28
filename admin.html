@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Administrativo - Delícias da Té</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <header>
+    <h1>Delícias da Té</h1>
+    <p>Painel Administrativo</p>
+  </header>
+
+  <main>
+
+    <section id="login-section">
+      <h2>Entrar no painel</h2>
+
+      <form id="login-form">
+        <label for="login-email">E-mail</label>
+        <input type="email" id="login-email" required>
+
+        <label for="login-password">Senha</label>
+        <input type="password" id="login-password" required>
+
+        <button type="submit">Entrar</button>
+        <p id="login-message"></p>
+      </form>
+    </section>
+
+    <div id="admin-content" hidden>
+
+      <button type="button" id="logout-button">Sair</button>
+
+      <section>
+        <h2>Sincronizar dados</h2>
+        <p>Transfira seus produtos e categorias para o banco de dados.</p>
+        <button type="button" id="migrate-data-button">
+          Transferir produtos e categorias
+        </button>
+        <p id="migration-message"></p>
+      </section>
+
+      <section>
+        <h2>Gerenciar categorias</h2>
+
+        <form id="category-form">
+          <label for="new-category">Nova categoria</label>
+          <input type="text" id="new-category" placeholder="Ex.: Doces" required>
+          <button type="submit">Adicionar categoria</button>
+        </form>
+
+        <div id="categories-list"></div>
+      </section>
+
+      <section>
+        <h2>Cadastrar produto</h2>
+
+        <form id="product-form">
+          <input type="hidden" id="product-id">
+
+          <label for="product-name">Nome do produto</label>
+          <input type="text" id="product-name" required>
+
+          <label for="product-description">Descrição</label>
+          <textarea id="product-description"></textarea>
+
+          <label for="product-price">Preço</label>
+          <input type="number" id="product-price" min="0.01" step="0.01" required>
+
+          <label for="product-category">Categoria</label>
+          <select id="product-category" required>
+            <option value="">Escolha uma categoria</option>
+          </select>
+
+          <label for="product-image">Foto do produto</label>
+          <input type="file" id="product-image" accept="image/*">
+
+          <img id="image-preview" alt="Prévia da imagem" hidden>
+
+          <label>
+            <input type="checkbox" id="product-available" checked>
+            Produto disponível
+          </label>
+
+          <button type="submit" id="save-button">Salvar produto</button>
+
+          <button type="button" id="cancel-edit" hidden>
+            Cancelar edição
+          </button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Produtos cadastrados</h2>
+        <div id="admin-products"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/admin.js"></script>
+
+</body>
+</html>
