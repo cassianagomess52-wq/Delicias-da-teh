@@ -34,28 +34,33 @@ function formatPrice(value) {
 }
 
 // =====================================
-// CARREGAR PRODUTOS DO SUPABASE
+// CARREGAR PRODUTOS
 // =====================================
 
 async function loadProducts() {
+  if (!productsGrid) return;
+
   productsGrid.innerHTML = "<p>Carregando produtos...</p>";
 
-  const { data, error } = await supabaseClient
-    .from("produtos")
-    .select("*")
-    .order("id", { ascending: true });
+  try {
+    const { data, error } = await supabaseClient
+      .from("produtos")
+      .select("*")
+      .order("id", { ascending: true });
 
-  if (error) {
+    if (error) throw error;
+
+    products = data || [];
+
+    renderCategories();
+    renderProducts();
+
+  } catch (error) {
     console.error("Erro ao carregar produtos:", error);
+
     productsGrid.innerHTML =
       "<p>Não foi possível carregar os produtos. Tente novamente.</p>";
-    return;
   }
-
-  products = data || [];
-
-  renderCategories();
-  renderProducts();
 }
 
 // =====================================
@@ -63,6 +68,8 @@ async function loadProducts() {
 // =====================================
 
 function renderCategories() {
+  if (!categoriesContainer) return;
+
   const categories = [
     "Todos",
     ...new Set(
@@ -99,6 +106,8 @@ function renderCategories() {
 // =====================================
 
 function renderProducts() {
+  if (!productsGrid || !searchInput) return;
+
   productsGrid.innerHTML = "";
 
   const search = searchInput.value.toLowerCase().trim();
@@ -114,7 +123,9 @@ function renderProducts() {
     return matchesCategory && matchesSearch;
   });
 
-  emptyMessage.hidden = filteredProducts.length > 0;
+  if (emptyMessage) {
+    emptyMessage.hidden = filteredProducts.length > 0;
+  }
 
   filteredProducts.forEach(product => {
     const card = document.createElement("article");
@@ -228,6 +239,8 @@ function changeQuantity(productId, amount) {
 // =====================================
 
 function renderCart() {
+  if (!cartItems) return;
+
   cartItems.innerHTML = "";
 
   let total = 0;
@@ -276,118 +289,148 @@ function renderCart() {
     cartItems.appendChild(cartItem);
   });
 
-  cartCount.textContent = quantityTotal;
-  cartTotal.textContent = formatPrice(total);
+  if (cartCount) {
+    cartCount.textContent = quantityTotal;
+  }
+
+  if (cartTotal) {
+    cartTotal.textContent = formatPrice(total);
+  }
 }
 
 // =====================================
 // ABRIR E FECHAR CARRINHO
 // =====================================
 
-openCartButton.addEventListener("click", () => {
-  cartSection.hidden = false;
-});
+if (openCartButton && cartSection) {
+  openCartButton.addEventListener("click", () => {
+    cartSection.hidden = false;
+  });
+}
 
-closeCartButton.addEventListener("click", () => {
-  cartSection.hidden = true;
-});
+if (closeCartButton && cartSection) {
+  closeCartButton.addEventListener("click", () => {
+    cartSection.hidden = true;
+  });
+}
 
 // =====================================
 // BUSCAR PRODUTOS
 // =====================================
 
-searchInput.addEventListener("input", renderProducts);
+if (searchInput) {
+  searchInput.addEventListener("input", renderProducts);
+}
 
 // =====================================
-// SALVAR PEDIDO E FINALIZAR NO WHATSAPP
+// SALVAR PEDIDO E ABRIR WHATSAPP
 // =====================================
 
-orderForm.addEventListener("submit", async event => {
-  event.preventDefault();
+if (orderForm) {
+  orderForm.addEventListener("submit", async event => {
+    event.preventDefault();
 
-  if (cart.length === 0) {
-    alert("Adicione algum produto ao carrinho!");
-    return;
-  }
-
-  const nome = document.getElementById("customer-name").value.trim();
-  const endereco = document.getElementById("customer-address").value.trim();
-  const observacao = document.getElementById("customer-observation").value.trim();
-
-  if (!nome || !endereco) {
-    alert("Preencha seu nome e endereço.");
-    return;
-  }
-
-  const whatsappWindow = window.open("about:blank", "_blank");
-  const submitButton = orderForm.querySelector('button[type="submit"]');
-
-  if (submitButton) {
-    submitButton.disabled = true;
-    submitButton.textContent = "Salvando pedido...";
-  }
-
-  try {
-    const { data, error } = await supabaseClient.rpc("registrar_pedido", {
-      p_nome_cliente: nome,
-      p_itens: cart.map(item => ({
-        produto_id: item.id,
-        quantidade: item.quantity
-      }))
-    });
-
-    if (error) {
-      alert("ERRO DO SUPABASE: " + error.message);
-
-      if (whatsappWindow) whatsappWindow.close();
-
-      alert("Não foi possível salvar seu pedido. Tente novamente.");
+    if (cart.length === 0) {
+      alert("Adicione algum produto ao carrinho!");
       return;
     }
 
-    let mensagem = "Olá! Quero fazer um pedido.\n\n";
-    mensagem += `Nome: ${nome}\n`;
-    mensagem += `Endereço: ${endereco}\n\n`;
-    mensagem += "*Meu pedido:*\n";
+    const nome = document
+      .getElementById("customer-name")
+      ?.value.trim();
 
-    cart.forEach(item => {
-      const subtotal = Number(item.preco) * item.quantity;
-      mensagem += `${item.quantity}x ${item.nome} - ${formatPrice(subtotal)}\n`;
-    });
+    const endereco = document
+      .getElementById("customer-address")
+      ?.value.trim();
 
-    mensagem += `\nTotal: ${formatPrice(Number(data.total))}`;
-    mensagem += `\nObservações: ${observacao || "Nenhuma"}`;
-    mensagem += `\n\nNúmero do pedido: #${data.pedido_id}`;
+    const observacao = document
+      .getElementById("customer-observation")
+      ?.value.trim();
 
-    const telefone = "5531975595276";
-    const link = `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
-
-    if (whatsappWindow) {
-      whatsappWindow.location.href = link;
-    } else {
-      window.location.href = link;
+    if (!nome || !endereco) {
+      alert("Preencha seu nome e endereço.");
+      return;
     }
 
-    alert(`Pedido #${data.pedido_id} salvo com sucesso!`);
+    const submitButton = orderForm.querySelector(
+      'button[type="submit"]'
+    );
 
-    cart = [];
-    renderCart();
-    orderForm.reset();
-
-  } catch (err) {
-    console.error("Erro inesperado:", err);
-
-    if (whatsappWindow) whatsappWindow.close();
-
-    alert("Ocorreu um erro ao finalizar. Tente novamente.");
-
-  } finally {
     if (submitButton) {
-      submitButton.disabled = false;
-      submitButton.textContent = "Finalizar pedido";
+      submitButton.disabled = true;
+      submitButton.textContent = "Salvando pedido...";
     }
-  }
-});
+
+    try {
+      if (typeof supabaseClient === "undefined") {
+        throw new Error("A conexão com o Supabase não foi carregada.");
+      }
+
+      const { data, error } = await supabaseClient.rpc(
+        "registrar_pedido",
+        {
+          p_nome_cliente: nome,
+          p_itens: cart.map(item => ({
+            produto_id: item.id,
+            quantidade: item.quantity
+          }))
+        }
+      );
+
+      if (error) {
+        throw error;
+      }
+
+      if (!data || !data.pedido_id) {
+        throw new Error("O Supabase não confirmou o número do pedido.");
+      }
+
+      let mensagem = "Olá! Quero fazer um pedido.\n\n";
+
+      mensagem += `Nome: ${nome}\n`;
+      mensagem += `Endereço: ${endereco}\n\n`;
+      mensagem += "*Meu pedido:*\n";
+
+      cart.forEach(item => {
+        const subtotal = Number(item.preco) * item.quantity;
+
+        mensagem +=
+          `${item.quantity}x ${item.nome} - ${formatPrice(subtotal)}\n`;
+      });
+
+      mensagem += `\nTotal: ${formatPrice(data.total)}`;
+      mensagem += `\nObservações: ${observacao || "Nenhuma"}`;
+      mensagem += `\n\nNúmero do pedido: #${data.pedido_id}`;
+
+      const telefone = "5531975595276";
+
+      const link =
+        `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
+
+      alert(`Pedido #${data.pedido_id} salvo com sucesso!`);
+
+      cart = [];
+      renderCart();
+      orderForm.reset();
+
+      window.location.href = link;
+
+    } catch (error) {
+      console.error("Erro ao finalizar pedido:", error);
+
+      alert(
+        "Não foi possível finalizar o pedido.\n\nMotivo: " +
+        (error.message || "Erro desconhecido")
+      );
+
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Finalizar pedido";
+      }
+    }
+  });
+}
 
 // =====================================
 // INICIAR CARDÁPIO
