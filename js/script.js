@@ -337,7 +337,7 @@ orderForm.addEventListener("submit", async event => {
     });
 
     if (error) {
-      console.error("Erro ao salvar pedido:", error);
+      alert("ERRO DO SUPABASE: " + error.message);
 
       if (whatsappWindow) whatsappWindow.close();
 
