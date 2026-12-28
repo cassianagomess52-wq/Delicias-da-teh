@@ -333,7 +333,7 @@ orderForm.addEventListener("submit", event => {
   mensagem += `\nTotal: ${formatPrice(total)}`;
   mensagem += `\nObservações: ${observacao || "Nenhuma"}`;
 
-  const telefone = "5531987964388";
+  const telefone = "5531975595276";
 
   const link =
     `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
