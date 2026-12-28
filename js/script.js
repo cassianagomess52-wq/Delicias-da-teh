@@ -57,7 +57,6 @@ async function loadProducts() {
 
   } catch (error) {
     console.error("Erro ao carregar produtos:", error);
-
     productsGrid.innerHTML =
       "<p>Não foi possível carregar os produtos. Tente novamente.</p>";
   }
@@ -73,9 +72,7 @@ function renderCategories() {
   const categories = [
     "Todos",
     ...new Set(
-      products
-        .map(product => product.categoria)
-        .filter(Boolean)
+      products.map(product => product.categoria).filter(Boolean)
     )
   ];
 
@@ -83,7 +80,6 @@ function renderCategories() {
 
   categories.forEach(category => {
     const button = document.createElement("button");
-
     button.textContent = category;
     button.className = "category-button";
 
@@ -167,7 +163,6 @@ function renderProducts() {
       button.classList.add("unavailable");
     } else {
       button.textContent = "Adicionar";
-
       button.addEventListener("click", () => {
         addToCart(product.id);
       });
@@ -335,26 +330,16 @@ if (orderForm) {
       return;
     }
 
-    const nome = document
-      .getElementById("customer-name")
-      ?.value.trim();
-
-    const endereco = document
-      .getElementById("customer-address")
-      ?.value.trim();
-
-    const observacao = document
-      .getElementById("customer-observation")
-      ?.value.trim();
+    const nome = document.getElementById("customer-name")?.value.trim();
+    const endereco = document.getElementById("customer-address")?.value.trim();
+    const observacao = document.getElementById("customer-observation")?.value.trim();
 
     if (!nome || !endereco) {
       alert("Preencha seu nome e endereço.");
       return;
     }
 
-    const submitButton = orderForm.querySelector(
-      'button[type="submit"]'
-    );
+    const submitButton = orderForm.querySelector('button[type="submit"]');
 
     if (submitButton) {
       submitButton.disabled = true;
@@ -377,25 +362,20 @@ if (orderForm) {
         }
       );
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
       if (!data || !data.pedido_id) {
         throw new Error("O Supabase não confirmou o número do pedido.");
       }
 
       let mensagem = "Olá! Quero fazer um pedido.\n\n";
-
       mensagem += `Nome: ${nome}\n`;
       mensagem += `Endereço: ${endereco}\n\n`;
       mensagem += "*Meu pedido:*\n";
 
       cart.forEach(item => {
         const subtotal = Number(item.preco) * item.quantity;
-
-        mensagem +=
-          `${item.quantity}x ${item.nome} - ${formatPrice(subtotal)}\n`;
+        mensagem += `${item.quantity}x ${item.nome} - ${formatPrice(subtotal)}\n`;
       });
 
       mensagem += `\nTotal: ${formatPrice(data.total)}`;
@@ -407,13 +387,26 @@ if (orderForm) {
       const link =
         `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
 
-      alert(`Pedido #${data.pedido_id} salvo com sucesso!`);
+      // Mostrar confirmação sem redirecionar automaticamente
+      orderForm.innerHTML = `
+        <div class="order-success">
+          <h2>Pedido salvo com sucesso!</h2>
+          <p>Seu pedido é o número <strong>#${data.pedido_id}</strong>.</p>
+          <p>Agora toque no botão abaixo para continuar pelo WhatsApp.</p>
+          <a
+            href="${link}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="whatsapp-button"
+            style="display:block;text-align:center;padding:14px;margin-top:15px;background:#25D366;color:white;border-radius:10px;text-decoration:none;font-weight:bold;"
+          >
+            Abrir WhatsApp
+          </a>
+        </div>
+      `;
 
       cart = [];
       renderCart();
-      orderForm.reset();
-
-      window.location.href = link;
 
     } catch (error) {
       console.error("Erro ao finalizar pedido:", error);
@@ -423,7 +416,6 @@ if (orderForm) {
         (error.message || "Erro desconhecido")
       );
 
-    } finally {
       if (submitButton) {
         submitButton.disabled = false;
         submitButton.textContent = "Finalizar pedido";
@@ -438,3 +430,4 @@ if (orderForm) {
 
 renderCart();
 loadProducts();
+
