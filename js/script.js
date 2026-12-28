@@ -299,10 +299,10 @@ closeCartButton.addEventListener("click", () => {
 searchInput.addEventListener("input", renderProducts);
 
 // =====================================
-// FINALIZAR PEDIDO NO WHATSAPP
+// SALVAR PEDIDO E FINALIZAR NO WHATSAPP
 // =====================================
 
-orderForm.addEventListener("submit", event => {
+orderForm.addEventListener("submit", async event => {
   event.preventDefault();
 
   if (cart.length === 0) {
@@ -314,37 +314,79 @@ orderForm.addEventListener("submit", event => {
   const endereco = document.getElementById("customer-address").value.trim();
   const observacao = document.getElementById("customer-observation").value.trim();
 
-  let mensagem = "Olá! Quero fazer um pedido.\n\n";
+  if (!nome || !endereco) {
+    alert("Preencha seu nome e endereço.");
+    return;
+  }
 
-  mensagem += `Nome: ${nome}\n`;
-  mensagem += `Endereço: ${endereco}\n\n`;
-  mensagem += "*Meu pedido:*\n";
+  const whatsappWindow = window.open("about:blank", "_blank");
+  const submitButton = orderForm.querySelector('button[type="submit"]');
 
-  let total = 0;
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = "Salvando pedido...";
+  }
 
-  cart.forEach(item => {
-    const subtotal = Number(item.preco) * item.quantity;
+  try {
+    const { data, error } = await supabaseClient.rpc("registrar_pedido", {
+      p_nome_cliente: nome,
+      p_itens: cart.map(item => ({
+        produto_id: item.id,
+        quantidade: item.quantity
+      }))
+    });
 
-    total += subtotal;
+    if (error) {
+      console.error("Erro ao salvar pedido:", error);
 
-    mensagem += `${item.quantity}x ${item.nome} - ${formatPrice(subtotal)}\n`;
-  });
+      if (whatsappWindow) whatsappWindow.close();
 
-  mensagem += `\nTotal: ${formatPrice(total)}`;
-  mensagem += `\nObservações: ${observacao || "Nenhuma"}`;
+      alert("Não foi possível salvar seu pedido. Tente novamente.");
+      return;
+    }
 
-  const telefone = "5531975595276";
+    let mensagem = "Olá! Quero fazer um pedido.\n\n";
+    mensagem += `Nome: ${nome}\n`;
+    mensagem += `Endereço: ${endereco}\n\n`;
+    mensagem += "*Meu pedido:*\n";
 
-  const link =
-    `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
+    cart.forEach(item => {
+      const subtotal = Number(item.preco) * item.quantity;
+      mensagem += `${item.quantity}x ${item.nome} - ${formatPrice(subtotal)}\n`;
+    });
 
-  window.open(
-  "https://api.whatsapp.com/send?phone=" +
-  telefone +
-  "&text=" +
-  encodeURIComponent(mensagem),
-  "_blank"
-);
+    mensagem += `\nTotal: ${formatPrice(Number(data.total))}`;
+    mensagem += `\nObservações: ${observacao || "Nenhuma"}`;
+    mensagem += `\n\nNúmero do pedido: #${data.pedido_id}`;
+
+    const telefone = "5531975595276";
+    const link = `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
+
+    if (whatsappWindow) {
+      whatsappWindow.location.href = link;
+    } else {
+      window.location.href = link;
+    }
+
+    alert(`Pedido #${data.pedido_id} salvo com sucesso!`);
+
+    cart = [];
+    renderCart();
+    orderForm.reset();
+
+  } catch (err) {
+    console.error("Erro inesperado:", err);
+
+    if (whatsappWindow) whatsappWindow.close();
+
+    alert("Ocorreu um erro ao finalizar. Tente novamente.");
+
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Finalizar pedido";
+    }
+  }
 });
 
 // =====================================
