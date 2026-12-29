@@ -805,7 +805,7 @@ async function carregarPedidos() {
       card.appendChild(seletor);
 
 // BOTÃO EXCLUIR PEDIDO ENTREGUE
-if (pedido.status === "Entregue") {
+if (String(pedido.status || "").trim().toLowerCase() === "entregue") {
   const excluirPedido = document.createElement("button");
 
   excluirPedido.type = "button";
