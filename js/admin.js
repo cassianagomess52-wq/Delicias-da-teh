@@ -1,3 +1,4 @@
+
 // @ts-nocheck
 
 // =====================================
@@ -66,28 +67,45 @@ async function verificarAdministrador() {
 // =====================================
 
 async function verificarAcesso() {
+  loginSection.hidden = false;
+  adminContent.hidden = true;
+  logoutButton.hidden = true;
+
   try {
     const { data, error } = await supabaseClient.auth.getSession();
 
     if (error) throw error;
 
     const user = data.session?.user;
-    const autorizado = user && user.id === ADMIN_UID;
 
-    loginSection.hidden = Boolean(autorizado);
-    adminContent.hidden = !autorizado;
-    logoutButton.hidden = !autorizado;
-
-    if (autorizado) {
-      await carregarDadosSupabase();
-    } else {
+    if (!user) {
       dadosCarregados = false;
       products = [];
       categories = [];
+
       renderProducts();
       renderCategories();
+
       loginMessage.textContent = "";
+      return;
     }
+
+    if (user.id !== ADMIN_UID) {
+      await supabaseClient.auth.signOut();
+      throw new Error("Esta conta não tem autorização para acessar o painel.");
+    }
+
+    await carregarDadosSupabase();
+
+    if (!dadosCarregados) {
+      throw new Error("Não foi possível carregar os dados do painel.");
+    }
+
+    loginSection.hidden = true;
+    adminContent.hidden = false;
+    logoutButton.hidden = false;
+    loginMessage.textContent = "";
+
   } catch (error) {
     console.error("Erro ao verificar acesso:", error);
 
@@ -95,11 +113,14 @@ async function verificarAcesso() {
     adminContent.hidden = true;
     logoutButton.hidden = true;
 
-    loginMessage.textContent = "Não foi possível verificar o acesso.";
+    loginMessage.textContent =
+      error.message || "Não foi possível verificar o acesso.";
   }
 }
 
+// =====================================
 // ENTRAR
+// =====================================
 
 loginForm.addEventListener("submit", async function (event) {
   event.preventDefault();
@@ -115,6 +136,7 @@ loginForm.addEventListener("submit", async function (event) {
     if (error) throw error;
 
     loginPassword.value = "";
+
     await verificarAcesso();
 
   } catch (error) {
@@ -123,13 +145,15 @@ loginForm.addEventListener("submit", async function (event) {
   }
 });
 
+// =====================================
 // SAIR
+// =====================================
 
 logoutButton.addEventListener("click", async function () {
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
-    alert("Não foi possível sair.");
+    alert("Não foi possível sair: " + error.message);
     return;
   }
 
@@ -151,26 +175,31 @@ async function carregarDadosSupabase() {
       .select("*")
       .order("id", { ascending: true });
 
-    if (resultadoProdutos.error) throw resultadoProdutos.error;
+    if (resultadoProdutos.error) {
+      throw resultadoProdutos.error;
+    }
 
     const resultadoCategorias = await supabaseClient
       .from("categorias")
       .select("*")
       .order("nome", { ascending: true });
 
-    if (resultadoCategorias.error) throw resultadoCategorias.error;
+    if (resultadoCategorias.error) {
+      throw resultadoCategorias.error;
+    }
 
     products = resultadoProdutos.data || [];
     categories = resultadoCategorias.data || [];
 
-    dadosCarregados = true;
-
     renderCategories();
     renderProducts();
 
+    dadosCarregados = true;
+
   } catch (error) {
+    dadosCarregados = false;
     console.error("Erro ao carregar dados:", error);
-    alert("Não foi possível carregar os dados: " + error.message);
+    throw error;
   }
 }
 
@@ -181,7 +210,8 @@ async function carregarDadosSupabase() {
 function renderCategories() {
   categoriesList.innerHTML = "";
 
-  productCategory.innerHTML = '<option value="">Selecione uma categoria</option>';
+  productCategory.innerHTML =
+    '<option value="">Selecione uma categoria</option>';
 
   categories.forEach(function (category) {
     const nome = category.nome;
@@ -200,6 +230,7 @@ function renderCategories() {
     const botao = document.createElement("button");
     botao.type = "button";
     botao.textContent = "Excluir";
+
     botao.addEventListener("click", function () {
       deleteCategory(nome);
     });
@@ -323,7 +354,8 @@ function renderProducts() {
     });
 
     const categoria = document.createElement("p");
-    categoria.textContent = "Categoria: " + (product.categoria || "Sem categoria");
+    categoria.textContent =
+      "Categoria: " + (product.categoria || "Sem categoria");
 
     const disponibilidade = document.createElement("p");
     disponibilidade.textContent = product.disponivel
@@ -333,6 +365,7 @@ function renderProducts() {
     const editar = document.createElement("button");
     editar.type = "button";
     editar.textContent = "Editar";
+
     editar.addEventListener("click", function () {
       editProduct(product.id);
     });
@@ -340,6 +373,7 @@ function renderProducts() {
     const excluir = document.createElement("button");
     excluir.type = "button";
     excluir.textContent = "Excluir";
+
     excluir.addEventListener("click", function () {
       deleteProduct(product.id);
     });
@@ -410,13 +444,17 @@ function comprimirImagem(file) {
   });
 }
 
+// =====================================
 // ENVIAR FOTO PARA O STORAGE
+// =====================================
 
 async function enviarImagem(file) {
   const blob = await comprimirImagem(file);
 
   const nomeArquivo =
-    Date.now() + "-" + Math.random().toString(36).substring(2) + ".jpg";
+    Date.now() + "-" +
+    Math.random().toString(36).substring(2) +
+    ".jpg";
 
   const { error } = await supabaseClient.storage
     .from(BUCKET)
@@ -434,7 +472,9 @@ async function enviarImagem(file) {
   return data.publicUrl;
 }
 
+// =====================================
 // PRÉVIA DA FOTO
+// =====================================
 
 productImage.addEventListener("change", function () {
   const file = productImage.files[0];
@@ -516,7 +556,9 @@ productForm.addEventListener("submit", async function (event) {
 
   } finally {
     saveButton.disabled = false;
-    saveButton.textContent = "Salvar produto";
+    saveButton.textContent = productId.value
+      ? "Atualizar produto"
+      : "Salvar produto";
   }
 });
 
@@ -578,7 +620,8 @@ async function deleteProduct(id) {
       .delete()
       .eq("id", Number(id));
 
-    // Produto vinculado a pedidos antigos
+    // Produto vinculado a pedidos antigos:
+    // manter no banco, mas deixar indisponível.
     if (error && error.code === "23503") {
       const { error: updateError } = await supabaseClient
         .from("produtos")
@@ -627,7 +670,9 @@ function resetForm() {
   cancelButton.hidden = true;
 }
 
+// =====================================
 // CANCELAR EDIÇÃO
+// =====================================
 
 cancelButton.addEventListener("click", resetForm);
 
