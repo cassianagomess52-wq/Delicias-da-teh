@@ -801,8 +801,24 @@ async function carregarPedidos() {
         atualizarStatusPedido(pedido.id, seletor.value, seletor);
       });
 
+      
       card.appendChild(seletor);
-      adminOrders.appendChild(card);
+
+// BOTÃO EXCLUIR PEDIDO ENTREGUE
+if (pedido.status === "Entregue") {
+  const excluirPedido = document.createElement("button");
+
+  excluirPedido.type = "button";
+  excluirPedido.textContent = "🗑️ Excluir pedido";
+
+  excluirPedido.addEventListener("click", function () {
+    excluirPedidoEntregue(pedido.id, excluirPedido);
+  });
+
+  card.appendChild(excluirPedido);
+}
+
+adminOrders.appendChild(card);
     });
 
   } catch (error) {
@@ -811,7 +827,45 @@ async function carregarPedidos() {
       "Erro ao carregar pedidos: " + error.message;
   }
 }
+// =====================================
+// EXCLUIR PEDIDO ENTREGUE
+// =====================================
 
+async function excluirPedidoEntregue(id, botao) {
+  if (!confirm(
+    "Tem certeza que deseja excluir este pedido entregue? Essa ação não pode ser desfeita."
+  )) {
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = "Excluindo...";
+
+  try {
+    await verificarAdministrador();
+
+    const { error } = await supabaseClient.rpc(
+      "excluir_pedido_entregue",
+      {
+        p_pedido_id: Number(id)
+      }
+    );
+
+    if (error) throw error;
+
+    alert("Pedido excluído com sucesso!");
+
+    await carregarPedidos();
+
+  } catch (error) {
+    console.error("Erro ao excluir pedido:", error);
+
+    alert("Não foi possível excluir o pedido: " + error.message);
+
+    botao.disabled = false;
+    botao.textContent = "🗑️ Excluir pedido";
+  }
+}
 // =====================================
 // ATUALIZAR STATUS DO PEDIDO
 // =====================================
