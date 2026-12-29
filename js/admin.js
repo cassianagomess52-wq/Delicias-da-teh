@@ -1,4 +1,3 @@
-
 // @ts-nocheck
 
 // =====================================
@@ -36,6 +35,7 @@ const productImage = document.getElementById("product-image");
 const productAvailable = document.getElementById("product-available");
 const imagePreview = document.getElementById("image-preview");
 const adminProducts = document.getElementById("admin-products");
+const adminOrders = document.getElementById("admin-orders");
 const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-edit");
 
@@ -193,6 +193,8 @@ async function carregarDadosSupabase() {
 
     renderCategories();
     renderProducts();
+
+    await carregarPedidos();
 
     dadosCarregados = true;
 
@@ -389,7 +391,6 @@ function renderProducts() {
     adminProducts.appendChild(card);
   });
 }
-
 // =====================================
 // PREPARAR FOTO
 // =====================================
@@ -620,8 +621,6 @@ async function deleteProduct(id) {
       .delete()
       .eq("id", Number(id));
 
-    // Produto vinculado a pedidos antigos:
-    // manter no banco, mas deixar indisponível.
     if (error && error.code === "23503") {
       const { error: updateError } = await supabaseClient
         .from("produtos")
@@ -680,9 +679,6 @@ cancelButton.addEventListener("click", resetForm);
 // TRANSFERÊNCIA ANTIGA
 // =====================================
 
-// Os 12 produtos já foram transferidos.
-// Não execute a transferência novamente.
-
 if (migrationButton) {
   migrationButton.hidden = true;
 }
@@ -690,6 +686,164 @@ if (migrationButton) {
 if (migrationMessage) {
   migrationMessage.textContent =
     "Os produtos e categorias já estão no banco de dados.";
+}
+
+// =====================================
+// GERENCIAR PEDIDOS
+// =====================================
+
+async function carregarPedidos() {
+  adminOrders.textContent = "Carregando pedidos...";
+
+  try {
+    await verificarAdministrador();
+
+    const { data: pedidos, error } = await supabaseClient
+      .from("pedidos")
+      .select("*")
+      .order("criado_em", { ascending: false });
+
+    if (error) throw error;
+
+    adminOrders.innerHTML = "";
+
+    if (!pedidos || pedidos.length === 0) {
+      adminOrders.textContent = "Nenhum pedido recebido ainda.";
+      return;
+    }
+
+    const ids = pedidos.map(function (pedido) {
+      return pedido.id;
+    });
+
+    const { data: itens, error: erroItens } = await supabaseClient
+      .from("itens_pedido")
+      .select("*")
+      .in("pedido_id", ids);
+
+    if (erroItens) throw erroItens;
+
+    pedidos.forEach(function (pedido) {
+      const card = document.createElement("div");
+      card.className = "order-card";
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = "Pedido #" + pedido.id;
+      card.appendChild(titulo);
+
+      const cliente = document.createElement("p");
+      cliente.textContent = "Cliente: " + pedido.nome_cliente;
+      card.appendChild(cliente);
+
+      const telefone = document.createElement("p");
+      telefone.textContent =
+        "Telefone: " + (pedido.telefone || "Não informado");
+      card.appendChild(telefone);
+
+      const data = document.createElement("p");
+      data.textContent = "Data: " +
+        new Date(pedido.criado_em).toLocaleString("pt-BR");
+      card.appendChild(data);
+
+      const subtitulo = document.createElement("strong");
+      subtitulo.textContent = "Produtos:";
+      card.appendChild(subtitulo);
+
+      const itensPedido = (itens || []).filter(function (item) {
+        return Number(item.pedido_id) === Number(pedido.id);
+      });
+
+      if (itensPedido.length === 0) {
+        const semItens = document.createElement("p");
+        semItens.textContent = "Nenhum item registrado neste pedido.";
+        card.appendChild(semItens);
+      }
+
+      itensPedido.forEach(function (item) {
+        const linha = document.createElement("p");
+
+        linha.textContent =
+          item.quantidade + "x " +
+          item.nome_produto + " - " +
+          Number(item.preco).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+          });
+
+        card.appendChild(linha);
+      });
+
+      const total = document.createElement("h3");
+      total.textContent = "Total: " +
+        Number(pedido.total).toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL"
+        });
+
+      card.appendChild(total);
+
+      const label = document.createElement("label");
+      label.textContent = "Status do pedido:";
+      card.appendChild(label);
+
+      const seletor = document.createElement("select");
+
+      ["Pendente", "Em preparo", "Entregue"].forEach(function (status) {
+        const opcao = document.createElement("option");
+        opcao.value = status;
+        opcao.textContent = status;
+        seletor.appendChild(opcao);
+      });
+
+      seletor.value = pedido.status || "Pendente";
+
+      seletor.addEventListener("change", function () {
+        atualizarStatusPedido(pedido.id, seletor.value, seletor);
+      });
+
+      card.appendChild(seletor);
+      adminOrders.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Erro ao carregar pedidos:", error);
+    adminOrders.textContent =
+      "Erro ao carregar pedidos: " + error.message;
+  }
+}
+
+// =====================================
+// ATUALIZAR STATUS DO PEDIDO
+// =====================================
+
+async function atualizarStatusPedido(id, status, seletor) {
+  seletor.disabled = true;
+
+  try {
+    await verificarAdministrador();
+
+    const { data, error } = await supabaseClient
+      .from("pedidos")
+      .update({ status: status })
+      .eq("id", id)
+      .select("id");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      throw new Error("Nenhum pedido foi atualizado.");
+    }
+
+    alert("Status do pedido atualizado!");
+
+  } catch (error) {
+    console.error("Erro ao atualizar status:", error);
+    alert("Não foi possível atualizar: " + error.message);
+    await carregarPedidos();
+
+  } finally {
+    seletor.disabled = false;
+  }
 }
 
 // =====================================
