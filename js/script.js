@@ -368,15 +368,44 @@ if (orderForm) {
         throw new Error("O Supabase não confirmou o número do pedido.");
       }
 
-      let mensagem = "Olá! Quero fazer um pedido.\n\n";
-      mensagem += `Nome: ${nome}\n`;
-      mensagem += `Endereço: ${endereco}\n\n`;
-      mensagem += "*Meu pedido:*\n";
+    let mensagem = "Olá! Quero fazer um pedido. 🩷\n\n";
 
-      cart.forEach(item => {
-        const subtotal = Number(item.preco) * item.quantity;
-        mensagem += `${item.quantity}x ${item.nome} - ${formatPrice(subtotal)}\n`;
-      });
+mensagem += "*DADOS DO CLIENTE*\n";
+mensagem += `Nome: ${nome}\n`;
+mensagem += `Endereço: ${endereco}\n\n`;
+
+mensagem += "*MEU PEDIDO:*\n\n";
+
+// Organizar produtos por categoria
+const produtosPorCategoria = {};
+
+cart.forEach(item => {
+  const categoria = item.categoria || "Outros";
+
+  if (!produtosPorCategoria[categoria]) {
+    produtosPorCategoria[categoria] = [];
+  }
+
+  produtosPorCategoria[categoria].push(item);
+});
+
+// Mostrar cada categoria e seus produtos
+Object.keys(produtosPorCategoria).forEach(categoria => {
+  mensagem += `*${categoria.toUpperCase()}*\n`;
+
+  produtosPorCategoria[categoria].forEach(item => {
+    const subtotal = Number(item.preco) * item.quantity;
+
+    mensagem += `${item.quantity}x ${item.nome} - ${formatPrice(subtotal)}\n`;
+  });
+
+  mensagem += "\n";
+});
+
+mensagem += `*TOTAL: ${formatPrice(data.total)}*\n`;
+mensagem += `Observações: ${observacao || "Nenhuma"}\n`;
+
+      
 
       mensagem += `\nTotal: ${formatPrice(data.total)}`;
       mensagem += `\nObservações: ${observacao || "Nenhuma"}`;
