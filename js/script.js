@@ -407,9 +407,7 @@ mensagem += `Observações: ${observacao || "Nenhuma"}\n`;
 
       
 
-      mensagem += `\nTotal: ${formatPrice(data.total)}`;
-      mensagem += `\nObservações: ${observacao || "Nenhuma"}`;
-      mensagem += `\n\nNúmero do pedido: #${data.pedido_id}`;
+      mensagem += `\nNúmero do pedido: #${data.pedido_id}`;
 
       const telefone = "5531975595276";
 
