@@ -920,7 +920,7 @@ async function atualizarStatusPedido(id, status, seletor) {
       throw new Error("Nenhum pedido foi atualizado.");
     }
 
-    alert("Status do pedido atualizado!");
+  mostrarNotificacao("Pedido atualizado com sucesso!");
 
   } catch (error) {
     console.error("Erro ao atualizar status:", error);
