@@ -1,74 +1,129 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel Administrativo - Delícias da Té</title>
+  <title>Delícias da Té - Painel Administrativo</title>
   <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 
-  <header>
-    <h1>Delícias da Té</h1>
-    <p>Painel Administrativo</p>
-  </header>
+  <section id="login-section" class="login-section">
+    <div class="login-card">
+      <div class="login-logo">🧁</div>
+      <h1>Delícias da Té</h1>
+      <p>Painel Administrativo</p>
 
-  <main>
-
-    <section id="login-section">
-      <h2>Entrar no painel</h2>
+      <h2>Bem-vinda!</h2>
 
       <form id="login-form">
         <label for="login-email">E-mail</label>
-        <input type="email" id="login-email" required>
+        <input type="email" id="login-email" placeholder="Seu e-mail" required>
 
         <label for="login-password">Senha</label>
-        <input type="password" id="login-password" required>
+        <input type="password" id="login-password" placeholder="Sua senha" required>
 
-        <button type="submit">Entrar</button>
+        <button type="submit">Entrar no painel</button>
         <p id="login-message"></p>
       </form>
-    </section>
+    </div>
+  </section>
 
-    <div id="admin-content" hidden>
+  <div id="admin-content" hidden>
 
-      <button type="button" id="logout-button">Sair</button>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-icon">🧁</div>
+        <h2>Delícias<br>da Té ♡</h2>
+        <p>Painel Administrativo</p>
+      </div>
 
-      <section>
-        <h2>Sincronizar dados</h2>
-        <p>Transfira seus produtos e categorias para o banco de dados.</p>
+      <nav class="sidebar-nav">
+        <a href="#inicio">🏠 Início</a>
+        <a href="#categorias">▦ Categorias</a>
+        <a href="#cadastro-produto">🧁 Produtos</a>
+        <a href="#produtos-cadastrados">🛍️ Cadastrados</a>
+        <a href="#pedidos">🛒 Pedidos</a>
+        <a href="#sincronizacao">🔄 Sincronizar dados</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>Sonhe, crie,<br>compartilhe<br>doces momentos! ♡</p>
+        <button type="button" id="logout-button">↪ Sair</button>
+      </div>
+    </aside>
+
+    <main class="admin-main" id="inicio">
+
+      <header class="admin-header">
+        <div>
+          <h1>Delícias da Teh</h1>
+          <p>♡ Painel Administrativo ♡</p>
+        </div>
+        <span class="header-decoration">🧁</span>
+      </header>
+
+      <section class="welcome-card">
+        <h2>Bem-vinda ao seu painel! 💗</h2>
+        <p>Gerencie seus produtos, categorias e pedidos em um só lugar.</p>
+      </section>
+
+      <section id="sincronizacao" class="admin-card">
+        <h2>🔄 Sincronizar dados</h2>
+        <p>Seus produtos e categorias já estão no banco de dados.</p>
         <button type="button" id="migrate-data-button">
           Transferir produtos e categorias
         </button>
         <p id="migration-message"></p>
       </section>
 
-      <section>
-        <h2>Gerenciar categorias</h2>
+      <section id="categorias" class="admin-card">
+        <h2>▦ Gerenciar categorias</h2>
 
         <form id="category-form">
           <label for="new-category">Nova categoria</label>
-          <input type="text" id="new-category" placeholder="Ex.: Doces" required>
-          <button type="submit">Adicionar categoria</button>
+          <input
+            type="text"
+            id="new-category"
+            placeholder="Ex.: Doces"
+            required
+          >
+          <button type="submit">＋ Adicionar categoria</button>
         </form>
 
         <div id="categories-list"></div>
       </section>
 
-      <section>
-        <h2>Cadastrar produto</h2>
+      <section id="cadastro-produto" class="admin-card">
+        <h2>🧁 Cadastrar produto</h2>
 
         <form id="product-form">
           <input type="hidden" id="product-id">
 
           <label for="product-name">Nome do produto</label>
-          <input type="text" id="product-name" required>
+          <input
+            type="text"
+            id="product-name"
+            placeholder="Ex.: Ninho com Nutella"
+            required
+          >
 
           <label for="product-description">Descrição</label>
-          <textarea id="product-description"></textarea>
+          <textarea
+            id="product-description"
+            placeholder="Conte um pouco sobre o produto..."
+          ></textarea>
 
           <label for="product-price">Preço</label>
-          <input type="number" id="product-price" min="0.01" step="0.01" required>
+          <input
+            type="number"
+            id="product-price"
+            min="0.01"
+            step="0.01"
+            placeholder="R$ 0,00"
+            required
+          >
 
           <label for="product-category">Categoria</label>
           <select id="product-category" required>
@@ -78,14 +133,20 @@
           <label for="product-image">Foto do produto</label>
           <input type="file" id="product-image" accept="image/*">
 
-          <img id="image-preview" alt="Prévia da imagem" hidden>
+          <img
+            id="image-preview"
+            alt="Prévia da imagem"
+            hidden
+          >
 
-          <label>
+          <label class="availability-label">
             <input type="checkbox" id="product-available" checked>
             Produto disponível
           </label>
 
-          <button type="submit" id="save-button">Salvar produto</button>
+          <button type="submit" id="save-button">
+            ♡ Salvar produto
+          </button>
 
           <button type="button" id="cancel-edit" hidden>
             Cancelar edição
@@ -93,20 +154,24 @@
         </form>
       </section>
 
-      <section>
-        <h2>Produtos cadastrados</h2>
+      <section id="produtos-cadastrados" class="admin-card">
+        <h2>🧁 Produtos cadastrados</h2>
         <div id="admin-products"></div>
       </section>
-      
-      <section>
-        <h2>Gerenciar pedidos</h2>
+
+      <section id="pedidos" class="admin-card">
+        <h2>🛍️ Gerenciar pedidos</h2>
         <div id="admin-orders">
           <p>Carregando pedidos...</p>
         </div>
       </section>
 
-    </div>
-  </main>
+      <footer class="admin-footer">
+        Feito com carinho ♡ Delícias da Teh
+      </footer>
+
+    </main>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
