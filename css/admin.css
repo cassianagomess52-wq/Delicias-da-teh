@@ -525,3 +525,64 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 }
+/* =====================================
+   NOTIFICAÇÕES BONITAS
+===================================== */
+
+.admin-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 20px);
+  width: calc(100% - 32px);
+  max-width: 380px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  background: #fff7fa;
+  color: #49333d;
+  border: 1px solid #f2b6cc;
+  border-left: 5px solid #d982a6;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(73, 51, 61, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 99999;
+  transition: opacity 0.25s ease, transform 0.25s ease,
+    visibility 0.25s;
+}
+
+.admin-toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.admin-toast .toast-icon {
+  font-size: 28px;
+  color: #d982a6;
+  line-height: 1;
+}
+
+.admin-toast strong {
+  display: block;
+  font-size: 14px;
+  color: #49333d;
+  margin-bottom: 4px;
+}
+
+.admin-toast p {
+  margin: 0;
+  font-size: 13px;
+  color: #684c59;
+}
+
+.admin-toast.erro {
+  border-left-color: #b94b65;
+}
+
+.admin-toast.erro .toast-icon {
+  color: #b94b65;
+}
