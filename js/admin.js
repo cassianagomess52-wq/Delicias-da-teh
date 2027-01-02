@@ -11,6 +11,38 @@ let products = [];
 let categories = [];
 let dadosCarregados = false;
 let currentImage = "";
+// =====================================
+// NOTIFICAÇÕES BONITAS
+// =====================================
+
+function mostrarNotificacao(mensagem, tipo = "sucesso") {
+  let notificacao = document.getElementById("admin-toast");
+
+  if (!notificacao) {
+    notificacao = document.createElement("div");
+    notificacao.id = "admin-toast";
+    notificacao.className = "admin-toast";
+    document.body.appendChild(notificacao);
+  }
+
+  notificacao.className = "admin-toast " + tipo;
+  notificacao.innerHTML = `
+    <span class="toast-icon">♡</span>
+    <div>
+      <strong>Delícias da Té</strong>
+      <p>${mensagem}</p>
+    </div>
+  `;
+
+  notificacao.classList.add("show");
+
+  clearTimeout(notificacao.timer);
+
+  notificacao.timer = setTimeout(() => {
+    notificacao.classList.remove("show");
+  }, 3500);
+}
+
 
 // =====================================
 // ELEMENTOS DO HTML
